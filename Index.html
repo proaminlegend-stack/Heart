@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>❤️ I Love You</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #000;
+  overflow: hidden;
+}
+canvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+</style>
+</head>
+<body>
+<canvas id="heart"></canvas>
+
+<script>
+const canvas = document.getElementById("heart");
+const ctx = canvas.getContext("2d");
+let points = [];
+let current = 0;
+let lastTime = 0;
+let finished = false;
+let finishTime = 0;
+
+function setup() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  points = [];
+
+  const scale = Math.min(
+    canvas.width / 42,
+    canvas.height / 52
+  );
+
+  for (let layer = 0; layer < 4; layer++) {
+    for (let i = 0; i < 80; i++) {
+      const t = i * Math.PI * 2 / 80;
+
+      const x = 16 * Math.sin(t) ** 3;
+      const y =
+        13 * Math.cos(t) -
+        5 * Math.cos(2 * t) -
+        2 * Math.cos(3 * t) -
+        Math.cos(4 * t);
+
+      const size = 0.72 + layer * 0.09;
+
+      points.push({
+        x: x * scale * size,
+        y: -y * scale * size
+      });
+    }
+  }
+
+  current = 0;
+  finished = false;
+  lastTime = 0;
+}
+
+function animate(time) {
+  ctx.fillStyle = "black";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.save();
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+
+  ctx.fillStyle = "#ffb6c1";
+  ctx.font = "8px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  for (let i = 0; i < current; i++) {
+    ctx.fillText(
+      "I love you",
+      points[i].x,
+      points[i].y
+    );
+  }
+
+  if (current >= points.length) {
+    if (!finished) {
+      finished = true;
+      finishTime = time;
+    }
+
+    const opacity = Math.min(
+      1,
+      (time - finishTime) / 1500
+    );
+
+    ctx.globalAlpha = opacity;
+    ctx.fillStyle = "#ff4d88";
+    ctx.shadowColor = "#ff4d88";
+    ctx.shadowBlur = 15;
+
+    ctx.font = "bold 65px Arial";
+    ctx.fillText("F", 0, 0);
+
+    ctx.shadowBlur = 0;
+    ctx.font = "bold 17px Arial";
+    ctx.fillText("I LOVE YOU", 0, 48);
+  }
+
+  ctx.restore();
+
+  if (
+    current < points.length &&
+    time - lastTime > 75
+  ) {
+    current++;
+    lastTime = time;
+  }
+
+  requestAnimationFrame(animate);
+}
+
+setup();
+animate(0);
+
+window.addEventListener("resize", setup);
+</script>
+</body>
+</html>
